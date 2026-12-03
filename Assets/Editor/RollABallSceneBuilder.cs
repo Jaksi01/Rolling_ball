@@ -24,9 +24,10 @@ public static class RollABallSceneBuilder
         EnsureTags(new[] { "Ground", "PickUp", "BoostPad", "Hazard" });
 
         // Create materials
-        Material groundMat = CreateOrUpdateMaterial("GroundMat", new Color(0.15f, 0.20f, 0.24f), 0.1f, 0.25f, false, Color.black);
-        Material wallMat = CreateOrUpdateMaterial("WallMat", new Color(0.33f, 0.43f, 0.48f), 0.1f, 0.35f, false, Color.black);
-        Material playerMat = CreateOrUpdateMaterial("PlayerMat", new Color(0.0f, 0.69f, 1.0f), 0.35f, 0.85f, false, Color.black);
+        Material groundMat = CreateOrUpdateMaterial("GroundMat", new Color(0.13f, 0.17f, 0.21f), 0.05f, 0.2f, false, Color.black);
+        Material wallMat = CreateOrUpdateMaterial("WallMat", new Color(0.78f, 0.84f, 0.90f), 0.15f, 0.45f, false, Color.black);
+        Material cornerMat = CreateOrUpdateMaterial("CornerMat", new Color(0.25f, 0.65f, 0.95f), 0.3f, 0.7f, true, new Color(0.05f, 0.20f, 0.35f));
+        Material playerMat = CreateOrUpdateMaterial("PlayerMat", new Color(0.0f, 0.72f, 1.0f), 0.35f, 0.85f, false, Color.black);
         Material pickUpMat = CreateOrUpdateMaterial("PickUpMat", new Color(1.0f, 0.84f, 0.0f), 0.3f, 0.7f, true, new Color(0.45f, 0.35f, 0.0f));
         Material boostPadMat = CreateOrUpdateMaterial("BoostPadMat", new Color(0.0f, 0.90f, 0.46f), 0.1f, 0.6f, true, new Color(0.0f, 0.45f, 0.22f));
         Material hazardMat = CreateOrUpdateMaterial("HazardMat", new Color(1.0f, 0.12f, 0.24f), 0.2f, 0.6f, true, new Color(0.5f, 0.04f, 0.08f));
@@ -38,10 +39,10 @@ public static class RollABallSceneBuilder
         GameObject lightGo = new GameObject("Directional Light");
         Light dirLight = lightGo.AddComponent<Light>();
         dirLight.type = LightType.Directional;
-        dirLight.intensity = 1.2f;
+        dirLight.intensity = 1.25f;
         dirLight.shadows = LightShadows.Soft;
-        lightGo.transform.position = new Vector3(0f, 10f, 0f);
-        lightGo.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
+        lightGo.transform.position = new Vector3(0f, 12f, 0f);
+        lightGo.transform.rotation = Quaternion.Euler(52f, -32f, 0f);
 
         // Ground
         GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
@@ -51,12 +52,22 @@ public static class RollABallSceneBuilder
         ground.transform.localScale = new Vector3(2f, 1f, 2f);
         ground.GetComponent<MeshRenderer>().sharedMaterial = groundMat;
 
-        // Walls
+        // Outer Walls + Corner Pillars + Inner Guide Walls
         GameObject wallsParent = new GameObject("Walls");
-        CreateWall("West Wall", new Vector3(-10.25f, 0.5f, 0f), new Vector3(0.5f, 1f, 21f), wallMat, wallsParent.transform);
-        CreateWall("East Wall", new Vector3(10.25f, 0.5f, 0f), new Vector3(0.5f, 1f, 21f), wallMat, wallsParent.transform);
-        CreateWall("North Wall", new Vector3(0f, 0.5f, 10.25f), new Vector3(20f, 1f, 0.5f), wallMat, wallsParent.transform);
-        CreateWall("South Wall", new Vector3(0f, 0.5f, -10.25f), new Vector3(20f, 1f, 0.5f), wallMat, wallsParent.transform);
+        CreateWall("West Wall", new Vector3(-10.35f, 0.7f, 0f), new Vector3(0.7f, 1.4f, 21.4f), wallMat, wallsParent.transform);
+        CreateWall("East Wall", new Vector3(10.35f, 0.7f, 0f), new Vector3(0.7f, 1.4f, 21.4f), wallMat, wallsParent.transform);
+        CreateWall("North Wall", new Vector3(0f, 0.7f, 10.35f), new Vector3(20.0f, 1.4f, 0.7f), wallMat, wallsParent.transform);
+        CreateWall("South Wall", new Vector3(0f, 0.7f, -10.35f), new Vector3(20.0f, 1.4f, 0.7f), wallMat, wallsParent.transform);
+
+        // Corner Pillars for clearer arena framing
+        CreateWall("Corner Pillar NW", new Vector3(-10.35f, 0.9f, 10.35f), new Vector3(1.1f, 1.8f, 1.1f), cornerMat, wallsParent.transform);
+        CreateWall("Corner Pillar NE", new Vector3(10.35f, 0.9f, 10.35f), new Vector3(1.1f, 1.8f, 1.1f), cornerMat, wallsParent.transform);
+        CreateWall("Corner Pillar SW", new Vector3(-10.35f, 0.9f, -10.35f), new Vector3(1.1f, 1.8f, 1.1f), cornerMat, wallsParent.transform);
+        CreateWall("Corner Pillar SE", new Vector3(10.35f, 0.9f, -10.35f), new Vector3(1.1f, 1.8f, 1.1f), cornerMat, wallsParent.transform);
+
+        // Inner Symmetric Barrier Walls
+        CreateWall("Inner Wall Left", new Vector3(-5.2f, 0.6f, 0f), new Vector3(0.6f, 1.2f, 4.4f), wallMat, wallsParent.transform);
+        CreateWall("Inner Wall Right", new Vector3(5.2f, 0.6f, 0f), new Vector3(0.6f, 1.2f, 4.4f), wallMat, wallsParent.transform);
 
         // Player
         GameObject player = GameObject.CreatePrimitive(PrimitiveType.Sphere);
@@ -72,7 +83,7 @@ public static class RollABallSceneBuilder
 
         PlayerController playerController = player.AddComponent<PlayerController>();
 
-        // Main Camera
+        // Main Camera (positioned to clearly frame all 4 walls and layout)
         GameObject camGo = new GameObject("Main Camera");
         camGo.tag = "MainCamera";
         Camera mainCam = camGo.AddComponent<Camera>();
@@ -80,8 +91,9 @@ public static class RollABallSceneBuilder
         mainCam.backgroundColor = new Color(0.08f, 0.11f, 0.14f, 1f);
         mainCam.nearClipPlane = 0.3f;
         mainCam.farClipPlane = 100f;
+        mainCam.fieldOfView = 55f;
         camGo.AddComponent<AudioListener>();
-        camGo.transform.position = new Vector3(0f, 10.5f, -10.5f);
+        camGo.transform.position = new Vector3(0f, 13.0f, -13.0f);
         camGo.transform.rotation = Quaternion.Euler(45f, 0f, 0f);
         CameraController camController = camGo.AddComponent<CameraController>();
         camController.player = player;
@@ -91,28 +103,42 @@ public static class RollABallSceneBuilder
         GameObject boostPadPrefab = CreateBoostPadPrefab(boostPadMat);
         GameObject hazardPrefab = CreateHazardPrefab(hazardMat);
 
-        // 12 PickUps in a circle
+        // 12 PickUps in a balanced, symmetrical arena layout
         GameObject pickUpsParent = new GameObject("PickUps");
-        int pickUpCount = 12;
-        float radius = 6.2f;
-        for (int i = 0; i < pickUpCount; i++)
+        Vector3[] pickUpPositions =
         {
-            float angle = i * Mathf.PI * 2f / pickUpCount;
-            Vector3 pos = new Vector3(Mathf.Cos(angle) * radius, 0.5f, Mathf.Sin(angle) * radius);
+            // 4 Outer Corners
+            new Vector3(-7.6f, 0.5f,  7.6f),
+            new Vector3( 7.6f, 0.5f,  7.6f),
+            new Vector3(-7.6f, 0.5f, -7.6f),
+            new Vector3( 7.6f, 0.5f, -7.6f),
+            // 4 Side-Lane PickUps
+            new Vector3(-7.6f, 0.5f,  3.8f),
+            new Vector3( 7.6f, 0.5f,  3.8f),
+            new Vector3(-7.6f, 0.5f, -3.8f),
+            new Vector3( 7.6f, 0.5f, -3.8f),
+            // 4 Inner Quadrant PickUps
+            new Vector3(-2.6f, 0.5f,  2.1f),
+            new Vector3( 2.6f, 0.5f,  2.1f),
+            new Vector3(-2.6f, 0.5f, -2.1f),
+            new Vector3( 2.6f, 0.5f, -2.1f)
+        };
+        for (int i = 0; i < pickUpPositions.Length; i++)
+        {
             GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(pickUpPrefab);
             instance.name = $"PickUp ({i + 1})";
             instance.transform.SetParent(pickUpsParent.transform);
-            instance.transform.position = pos;
+            instance.transform.position = pickUpPositions[i];
         }
 
-        // 4 Speed Boost Pads (Custom Modification)
+        // 4 Speed Boost Pads along the cardinal lanes (Custom Modification)
         GameObject boostPadsParent = new GameObject("BoostPads");
         Vector3[] boostPositions =
         {
-            new Vector3(3.2f, 0.03f, 3.2f),
-            new Vector3(-3.2f, 0.03f, 3.2f),
-            new Vector3(3.2f, 0.03f, -3.2f),
-            new Vector3(-3.2f, 0.03f, -3.2f)
+            new Vector3(-7.6f, 0.03f,  0.0f),
+            new Vector3( 7.6f, 0.03f,  0.0f),
+            new Vector3( 0.0f, 0.03f,  6.8f),
+            new Vector3( 0.0f, 0.03f, -6.8f)
         };
         for (int i = 0; i < boostPositions.Length; i++)
         {
@@ -122,25 +148,25 @@ public static class RollABallSceneBuilder
             pad.transform.position = boostPositions[i];
         }
 
-        // 2 Moving Hazards (Custom Modification)
+        // 2 Moving Hazards patrolling horizontal lanes (Custom Modification)
         GameObject hazardsParent = new GameObject("Hazards");
         GameObject hazard1 = (GameObject)PrefabUtility.InstantiatePrefab(hazardPrefab);
         hazard1.name = "Hazard (1)";
         hazard1.transform.SetParent(hazardsParent.transform);
-        hazard1.transform.position = new Vector3(0f, 0.5f, 3.8f);
+        hazard1.transform.position = new Vector3(0f, 0.5f, 4.2f);
         HazardMover hm1 = hazard1.GetComponent<HazardMover>();
         hm1.moveAxis = Vector3.right;
-        hm1.distance = 5.5f;
+        hm1.distance = 4.5f;
         hm1.speed = 2.0f;
         hm1.phaseOffset = 0f;
 
         GameObject hazard2 = (GameObject)PrefabUtility.InstantiatePrefab(hazardPrefab);
         hazard2.name = "Hazard (2)";
         hazard2.transform.SetParent(hazardsParent.transform);
-        hazard2.transform.position = new Vector3(0f, 0.5f, -3.8f);
+        hazard2.transform.position = new Vector3(0f, 0.5f, -4.2f);
         HazardMover hm2 = hazard2.GetComponent<HazardMover>();
         hm2.moveAxis = Vector3.right;
-        hm2.distance = 5.5f;
+        hm2.distance = 4.5f;
         hm2.speed = 2.0f;
         hm2.phaseOffset = 1.57f;
 
@@ -154,6 +180,7 @@ public static class RollABallSceneBuilder
         Debug.Log("Roll-a-Ball scene built successfully at " + ScenePath);
     }
 
+    [MenuItem("Tools/Roll-a-Ball/Capture Screenshots")]
     public static void BuildAndCaptureScreenshots()
     {
         BuildScene();
@@ -186,7 +213,7 @@ public static class RollABallSceneBuilder
             CameraController cc = cam.GetComponent<CameraController>();
             if (cc != null)
             {
-                cam.transform.position = pc.transform.position + new Vector3(0f, 10.5f, -10.5f);
+                cam.transform.position = pc.transform.position + new Vector3(0f, 13.0f, -13.0f);
             }
 
             if (pc.countText != null) pc.countText.text = "Count: 12 / 12";
